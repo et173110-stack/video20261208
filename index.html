@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 短影音製作全攻略｜互動式創作者工作站</title>
+  <!-- 載入 Inter 與 Noto Sans TC 字型 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Lucide 圖示庫 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Tailwind 主題與動畫設定 -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          keyframes: {
+            dollyBg: {
+              '0%, 100%': { transform: 'scale(1)' },
+              '50%': { transform: 'scale(1.12)' },
+            },
+            dollyFg: {
+              '0%, 100%': { transform: 'scale(1) translateY(0px)' },
+              '50%': { transform: 'scale(1.42) translateY(6px)' },
+            },
+            zoomAll: {
+              '0%, 100%': { transform: 'scale(1)' },
+              '50%': { transform: 'scale(1.32)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: '0.85' },
+              '50%': { opacity: '1' },
+            },
+          },
+          animation: {
+            'dolly-bg': 'dollyBg 3.5s ease-in-out infinite',
+            'dolly-fg': 'dollyFg 3.5s ease-in-out infinite',
+            'zoom-all': 'zoomAll 3.5s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 overflow-x-hidden">
+  <!-- 全域 Toast 提示訊息（取代 alert） -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 頂部行動裝置導覽列 -->
+  <header class="lg:hidden sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
+    <div class="flex items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <i data-lucide="clapperboard" class="w-4 h-4 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight text-white">2026 短影音全攻略</h1>
+          <p class="text-[11px] text-slate-400">互動式創作者工作站</p>
+        </div>
+      </div>
+      <span id="mobile-sop-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+        SOP 0%
+      </span>
+    </div>
+    <!-- 行動端水平滑動分頁列 -->
+    <nav class="flex overflow-x-auto gap-1.5 px-3 pb-2.5 no-scrollbar" id="mobile-nav">
+      <!-- 由 JS 動態同步狀態 -->
+    </nav>
+  </header>
+
+  <div class="flex min-h-screen w-full max-w-[1600px] mx-auto">
+    <!-- 桌面端左側固定導覽列 -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:shrink-0 border-r border-slate-800/80 bg-slate-950/95 sticky top-0 h-screen p-5 justify-between">
+      <div>
+        <!-- 品牌識別 -->
+        <div class="flex items-center gap-3 pb-5 border-b border-slate-800/80">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 via-blue-500 to-violet-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+            <i data-lucide="clapperboard" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold tracking-tight text-white leading-tight">2026 短影音全攻略</h1>
+            <p class="text-xs text-slate-400 mt-0.5">腳本・AI 提示詞・運鏡・後製</p>
+          </div>
+        </div>
+
+        <!-- 桌面端模組選單 -->
+        <nav class="mt-5 space-y-1.5" id="desktop-nav">
+          <!-- 由 JS 渲染 -->
+        </nav>
+      </div>
+
+      <!-- 側邊欄底部 SOP 進度摘要卡 -->
+      <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            本支影片 SOP 進度
+          </span>
+          <span id="sidebar-sop-percent" class="font-bold text-emerald-400">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="sidebar-sop-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <button onclick="switchTab('sop')" class="w-full text-xs text-slate-400 hover:text-cyan-300 transition text-left flex items-center justify-between pt-1">
+          <span>前往檢核與 48h 復盤</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 主工作區內容 -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 xl:p-10 space-y-8">
+
+      <!-- ===================================================================== -->
+      <!-- 模組 1：2026 趨勢總覽與三大平台演算法                                  -->
+      <!-- ===================================================================== -->
+      <section id="tab-algo" class="tab-panel space-y-8">
+        <!-- Hero 標題區 -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/50 border border-slate-800 p-6 sm:p-8">
+          <div class="max-w-3xl space-y-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              2026 精細化競爭時代
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug">
+              高留存敘事 × 精準演算法訊號 × 人機協作工作流
+            </h2>
+            <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
+              2026 年的短影音已脫離追逐單一爆款音效或套版剪輯的紅利期。穩定產出高完播與商業轉換力的關鍵，在於系統掌握四大環節：<strong class="text-white">黃金 3 秒腳本</strong>、<strong class="text-white">I2V 優先的提示詞工程</strong>、<strong class="text-white">9:16 安全區與鏡頭語言</strong>，以及<strong class="text-white">3–5 秒節奏重置與四層混音後製</strong>。
+            </p>
+          </div>
+        </div>
+
+        <!-- 2026 三大結構性現實與風險邊界 -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-alert" class="w-5 h-5 text-amber-400"></i>
+            <h3 class="text-lg font-bold text-white">投入製作前必看：2026 三大結構性現實</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- 現實 1 -->
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-3 hover:border-amber-500/40 transition">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-300">流量紅利收斂</span>
+                <i data-lucide="trending-down" class="w-5 h-5 text-amber-400"></i>
+              </div>
+              <h4 class="font-bold text-white text-base">跨平台自然互動率整體下滑</h4>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                依 Socialinsider 2026 基準統計，TikTok 平均互動率由 3.70% 降至 <strong class="text-amber-300">2.60%</strong>，IG Reels 維持 <strong class="text-amber-300">0.45%</strong>，YT Shorts 微升至 <strong class="text-amber-300">0.30%</strong>，粗製搬運已難獲分發。
+              </p>
+            </div>
+            <!-- 現實 2 -->
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-3 hover:border-rose-500/40 transition">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-300">工具斷鏈風險</span>
+                <i data-lucide="cpu" class="w-5 h-5 text-rose-400"></i>
+              </div>
+              <h4 class="font-bold text-white text-base">Sora 全面停運，須去單一模型依賴</h4>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                OpenAI 已於 2026 年 4/26 關閉 Sora 網頁與 App、9/24 關閉 Sora 2 API。團隊必須建立 <strong class="text-rose-300">Model-Agnostic</strong> 工作流並完整歸檔原始參考圖與提示詞。
+              </p>
+            </div>
+            <!-- 現實 3 -->
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-3 hover:border-cyan-500/40 transition">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-cyan-500/15 text-cyan-300">AI 合規揭露</span>
+                <i data-lucide="file-check-2" class="w-5 h-5 text-cyan-400"></i>
+              </div>
+              <h4 class="font-bold text-white text-base">擬真 AI 影像／人聲強制揭露</h4>
+              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                TikTok、Meta 與 YouTube 均要求主動標示可能被誤認為真實人物或事件的擬真 AI 內容，或搭配 <strong class="text-cyan-300">C2PA 詮釋資料驗證</strong>，以避開限流與違規風險。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 互動式三大平台演算法深度對照 -->
+        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-7 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="bar-chart-3" class="w-5 h-5 text-cyan-400"></i>
+                2026 三大平台核心演算法與避坑切換器
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">點擊平台查看專屬排序權重、關鍵指標與操作心法（切忌同一支片原封不動跨平台直發）</p>
+            </div>
+            <div class="flex gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 self-start" id="platform-tabs">
+              <button onclick="selectPlatform('tiktok')" data-platform="tiktok" class="platform-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition">TikTok</button>
+              <button onclick="selectPlatform('reels')" data-platform="reels" class="platform-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition">IG Reels</button>
+              <button onclick="selectPlatform('shorts')" data-platform="shorts" class="platform-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition">YT Shorts</button>
+            </div>
+          </div>
+
+          <!-- 動態平台詳情卡片 -->
+          <div id="platform-detail-container" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 由 JS 渲染 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- 模組 2：腳本撰寫、語速字數試算與 18 種黃金鉤子庫                       -->
+      <!-- ===================================================================== -->
+      <section id="tab-script" class="tab-panel hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">腳本撰寫實戰：黃金 3 秒、語速字數與口播心法</h2>
+          <p class="text-sm text-slate-400 mt-1">恪守「15 秒講透 1 個重點、30 秒說清 1 件事」紀律，並用四欄式分鏡表（時間／畫面／口播／字幕）對接實拍與 AI。</p>
+        </div>
+
+        <!-- 互動工具：中文口播語速字數計算器 & 口語化體檢 -->
+        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-7 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="timer" class="w-5 h-5 text-cyan-400"></i>
+                互動工具：腳本語速字數試算與「口語化」即時體檢
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">貼上你的口播草稿，自動計算朗讀秒數、揪出超過 15 字的長句與僵硬書面語</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="loadSampleScript()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition">
+                載入 30 秒範本
+              </button>
+              <button onclick="clearScriptTester()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                清空重測
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 左側：參數設定與口播輸入 -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1.5">目標影片時長</label>
+                  <select id="script-target-sec" onchange="analyzeScript()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    <option value="15">15 秒（極致完播：建議 55–75 字）</option>
+                    <option value="30" selected>30 秒（黃金標準：建議 110–150 字）</option>
+                    <option value="60">60 秒（深度教學：建議 220–300 字）</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-400 mb-1.5">口播語速基準</label>
+                  <select id="script-speed" onchange="analyzeScript()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    <option value="3.8">偏慢沉穩（約 3.8 字/秒）</option>
+                    <option value="4.5" selected>中速自然（4–5 字/秒，推薦）</option>
+                    <option value="5.5">快節奏知識解說（約 5.5 字/秒）</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1.5">輸入或貼上口播台詞（建議每句換行，方便檢核 15 字上限）</label>
+                <textarea id="script-input" oninput="analyzeScript()" rows="7" placeholder="例如：&#10;問題不在設備，而在第一個畫面。&#10;很多人拍短影音都會先自我介紹，&#10;但前 3 秒觀眾根本不認識你..." class="w-full rounded-2xl bg-slate-950 border border-slate-700 p-4 text-sm text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-500 leading-relaxed"></textarea>
+              </div>
+            </div>
+
+            <!-- 右側：即時診斷儀表板 -->
+            <div class="lg:col-span-5 rounded-2xl bg-slate-950 border border-slate-800 p-5 flex flex-col justify-between space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+                  <div class="text-xs text-slate-400">有效字數</div>
+                  <div class="text-2xl font-extrabold text-white mt-1"><span id="stat-chars">0</span> <span class="text-xs font-normal text-slate-400">字</span></div>
+                  <div id="stat-budget-hint" class="text-[11px] text-cyan-400 mt-1">目標：110–150 字</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+                  <div class="text-xs text-slate-400">預估朗讀秒數</div>
+                  <div class="text-2xl font-extrabold text-cyan-400 mt-1"><span id="stat-seconds">0.0</span> <span class="text-xs font-normal text-slate-400">秒</span></div>
+                  <div id="stat-pace-status" class="text-[11px] text-slate-400 mt-1">尚未輸入台詞</div>
+                </div>
+              </div>
+
+              <!-- 體檢項目清單 -->
+              <div class="space-y-2.5 text-xs">
+                <div class="font-bold text-slate-300 uppercase tracking-wider">口語化與節奏自動檢核</div>
+                <div id="check-hook-len" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-400">
+                  • 首句鉤子字數：待輸入（建議 ≤ 15 字）
+                </div>
+                <div id="check-long-lines" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-400">
+                  • 單句長度檢核：待輸入（建議每句 ≤ 15 字，保留氣口）
+                </div>
+                <div id="check-written-words" class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-400">
+                  • 書面腔偵測：自動偵測「進行、具備、倘若、自我介紹」等雷區詞
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 互動工具：18 種黃金 3 秒鉤子篩選庫 -->
+        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-7 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="magnet" class="w-5 h-5 text-violet-400"></i>
+                黃金 3 秒鉤子（Hook）五大策略 × 18 種實戰句型庫
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">鐵律：開頭所做的承諾，必須在中後段確實兌現，否則會因跳出率過高重創帳號權重。點擊卡片可直接複製句型。</p>
+            </div>
+          </div>
+
+          <!-- 分類篩選按鈕 -->
+          <div class="flex flex-wrap gap-2" id="hook-filter-bar">
+            <!-- 由 JS 渲染 -->
+          </div>
+
+          <!-- 鉤子卡片網格 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5" id="hook-cards-grid">
+            <!-- 由 JS 渲染 -->
+          </div>
+        </div>
+
+        <!-- 敘事骨架 & 無縫循環結尾 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- 敘事骨架選擇器 -->
+          <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="git-branch" class="w-5 h-5 text-emerald-400"></i>
+              中段敘事骨架（一支片只選一種結構）
+            </h3>
+            <div class="space-y-3 text-sm">
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-xs font-bold text-cyan-400 mb-1">知識教學型</div>
+                <div class="text-slate-200">問題 → 原因 → 解法 → 行動</div>
+                <div class="text-slate-400 text-xs mt-1">或：誤解 → 反轉 → 正確判斷 → 例子</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-xs font-bold text-violet-400 mb-1">產品展示／開箱型</div>
+                <div class="text-slate-200">使用前 → 過程 → 使用後 → 適用限制</div>
+                <div class="text-slate-400 text-xs mt-1">或：外觀 → 材質 → 用法 → 細節 → 評價</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-xs font-bold text-amber-400 mb-1">服務與職人號</div>
+                <div class="text-slate-200">流程透明：準備 → 檢查 → 執行 → 完成 → 注意事項</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="text-xs font-bold text-rose-400 mb-1">品牌與劇情短劇</div>
+                <div class="text-slate-200">情緒弧：平靜 → 觸發 → 壓抑 → 微動作 → 餘韻</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 口語化紀律與無縫循環結尾 -->
+          <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="repeat" class="w-5 h-5 text-cyan-400"></i>
+              六種結尾收束 & 無縫循環（Seamless Loop）
+            </h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <span class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-center font-medium">結果收束</span>
+              <span class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-center font-medium">單一行動 CTA</span>
+              <span class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-center font-medium">餘韻收束</span>
+              <span class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-center font-medium">反轉收束</span>
+              <span class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-center font-medium">開放提問</span>
+              <span class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 text-center font-medium">下一集懸念</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-cyan-950/50 to-slate-950 border border-cyan-500/30 space-y-2">
+              <div class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+                <i data-lucide="infinity" class="w-4 h-4"></i>
+                無縫循環示範（推升觀看時長破 100%）
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">
+                <span class="text-amber-300 font-semibold">[結尾最後半句]</span>「……而這就是為什麼我一直強調，」<br />
+                <span class="text-emerald-300 font-semibold">[無縫接回開頭]</span>「問題不在設備，而在第一個畫面。」
+              </p>
+              <p class="text-[11px] text-slate-400">
+                寫給嘴巴念的四大紀律：鎖定單一身份、一句一意留氣口、徹底改寫書面腔（「進行確認」→「先確認」）、表演備註不寫進字幕。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- 模組 3：AI 提示詞工程工作室與 2026 模型版圖                             -->
+      <!-- ===================================================================== -->
+      <section id="tab-prompt" class="tab-panel hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">AI 提示詞工程工作室（LLM 腳本 × 2026 影片生成模型）</h2>
+          <p class="text-sm text-slate-400 mt-1">黃金法則：以「圖生影片（I2V）」取代文生影片為預設產線，嚴守「一鏡一動作」，並依不同模型語法避開負面詞地雷。</p>
+        </div>
+
+        <!-- 互動式雙模式提示詞生成器 -->
+        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-7 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div class="flex gap-2">
+              <button onclick="switchPromptMode('llm')" id="btn-pm-llm" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition">
+                1. LLM 腳本提示詞生成器
+              </button>
+              <button onclick="switchPromptMode('video')" id="btn-pm-video" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                2. AI 影片提示詞建構器（T2V / I2V）
+              </button>
+            </div>
+            <span class="text-xs text-slate-400">支援一鍵複製，直接貼入 ChatGPT / Claude / Veo / Runway / Kling</span>
+          </div>
+
+          <!-- 模式 A：LLM 腳本提示詞 -->
+          <div id="prompt-mode-llm" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 space-y-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">影片長度</label>
+                  <select id="llm-dur" onchange="buildLlmPrompt()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    <option value="15 秒|55–75 字">15 秒（55–75 字）</option>
+                    <option value="30 秒|110–150 字" selected>30 秒（110–150 字）</option>
+                    <option value="60 秒|220–300 字">60 秒（220–300 字）</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">開場鉤子類型</label>
+                  <select id="llm-hook" onchange="buildLlmPrompt()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    <option value="常見誤解型">常見誤解型（反常識）</option>
+                    <option value="非整數具體數據型">非整數具體數據型</option>
+                    <option value="痛點點名型">痛點點名型</option>
+                    <option value="結果先看型">結果先看型</option>
+                    <option value="好奇缺口型">好奇缺口型</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">目標受眾</label>
+                <input id="llm-audience" oninput="buildLlmPrompt()" type="text" value="剛開始自拍短影音的台灣中小企業主" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none" />
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">單一核心主題</label>
+                  <input id="llm-topic" oninput="buildLlmPrompt()" type="text" value="為什麼開場千萬別自我介紹" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">主搜尋 SEO 關鍵字</label>
+                  <input id="llm-seo" oninput="buildLlmPrompt()" type="text" value="短影音腳本" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white focus:border-cyan-500 focus:outline-none" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">中段敘事模型</label>
+                  <select id="llm-narrative" onchange="buildLlmPrompt()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    <option value="問題 → 原因 → 解法 → 行動">問題 → 原因 → 解法 → 行動</option>
+                    <option value="誤解 → 反轉 → 正確判斷 → 例子">誤解 → 反轉 → 正確判斷 → 例子</option>
+                    <option value="使用前 → 過程 → 使用後 → 適用限制">使用前 → 過程 → 使用後 → 適用限制</option>
+                    <option value="準備 → 檢查 → 執行 → 完成 → 注意事項">職人流程透明五步驟</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">結尾設計</label>
+                  <select id="llm-ending" onchange="buildLlmPrompt()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    <option value="無縫循環銜接開頭第一句">無縫循環銜接開頭</option>
+                    <option value="單一明確 CTA（引導私訊轉傳或收藏）">單一明確 CTA</option>
+                    <option value="開放提問引導真實經驗留言">開放提問互動</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 flex flex-col">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-cyan-400">即時生成的萬用腳本 Prompt</span>
+                <button onclick="copyTextById('llm-prompt-output', '已複製腳本提示詞！')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> 一鍵複製
+                </button>
+              </div>
+              <pre id="llm-prompt-output" class="flex-1 rounded-2xl bg-slate-950 border border-slate-800 p-4 text-xs sm:text-sm text-slate-200 whitespace-pre-wrap leading-relaxed font-sans overflow-y-auto max-h-80"></pre>
+            </div>
+          </div>
+
+          <!-- 模式 B：AI 影片提示詞建構器 -->
+          <div id="prompt-mode-video" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 space-y-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">生成方式</label>
+                  <select id="vid-type" onchange="buildVideoPrompt()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    <option value="i2v" selected>圖生影片 I2V（推薦首選，僅寫動態）</option>
+                    <option value="t2v">文生影片 T2V（完整七積木結構）</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">目標 AI 模型</label>
+                  <select id="vid-model" onchange="buildVideoPrompt()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
+                    <option value="veo">Google Veo 3.1（影音同步）</option>
+                    <option value="runway">Runway Gen-4 / 4.5（商業控鏡）</option>
+                    <option value="kling">Kling 3.0 / 4.0（流暢動作）</option>
+                    <option value="luma">Luma Ray / Pika 2.5（極簡短句）</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- 模型專屬規則警示框 -->
+              <div id="vid-model-alert" class="p-3 rounded-xl text-xs leading-relaxed border"></div>
+
+              <div id="t2v-only-fields" class="hidden space-y-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">影片風格與主體外觀（T2V 必填）</label>
+                  <input id="vid-style" oninput="buildVideoPrompt()" type="text" value="Cinematic realistic commercial clip. Extreme close-up of a white ceramic coffee cup on a dark oak table, 50mm lens with shallow depth of field." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">光線與色調（T2V 必填）</label>
+                  <input id="vid-light" oninput="buildVideoPrompt()" type="text" value="Soft warm morning sunlight streams from a left window, casting gentle highlights." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">單一核心主體動作（一鏡一動作）</label>
+                <input id="vid-subject-motion" oninput="buildVideoPrompt()" type="text" value="The subject slowly turns her head toward the camera and offers a subtle confident smile." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">鏡頭移動（Camera Motion）</label>
+                <select id="vid-camera" onchange="buildVideoPrompt()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white">
+                  <option value="The camera performs a slow, smooth dolly-in.">慢速推鏡（Slow Dolly-in）</option>
+                  <option value="The camera drifts slightly to the right in a smooth handheld motion, keeping the subject centered." selected>輕微手持跟拍（Smooth Handheld Drift）</option>
+                  <option value="Static locked-off camera shot, subtle natural micro-movement.">固定機位（Static）</option>
+                  <option value="Slow orbital arc around the product.">緩慢環繞（Slow Orbit）</option>
+                  <option value="Smooth rack focus from foreground details to the subject.">焦點轉移（Rack Focus）</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">環境微動與音訊（Veo 3.1 支援原生音訊；對白採冒號無引號）</label>
+                <input id="vid-env-audio" oninput="buildVideoPrompt()" type="text" value="A gentle breeze moves strands of her hair and the background leaves. Audio: quiet morning room tone. No dialogue, no music." class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white" />
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 flex flex-col space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-violet-400">結構化影片 Prompt（切忌寫入 9:16 或秒數）</span>
+                <button onclick="copyTextById('vid-prompt-output', '已複製影片提示詞！')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-white text-xs font-bold transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> 一鍵複製
+                </button>
+              </div>
+              <pre id="vid-prompt-output" class="flex-1 rounded-2xl bg-slate-950 border border-slate-800 p-4 text-xs sm:text-sm text-emerald-300 whitespace-pre-wrap leading-relaxed font-mono overflow-y-auto max-h-60"></pre>
+              <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 space-y-1">
+                <div class="font-bold text-slate-200">負面提示詞跨模型禁忌速查：</div>
+                <div>• <strong class="text-rose-400">Runway Gen-4 / 4.5</strong>：完全不支援負面語法，輸入 <code class="text-rose-300">no blur</code> 會反向生出模糊！</div>
+                <div>• <strong class="text-cyan-400">Veo 3.1（Flow）</strong>：無獨立欄位，僅在文末加簡短宣告（如 <code class="text-cyan-300">No music</code>）。</div>
+                <div>• <strong class="text-emerald-400">Kling / Seedance / Pika</strong>：具原生負面欄位，Kling 更支援<strong>音訊負面詞</strong>。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2026 主流 AI 影片生成工具比較矩陣 -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="layers" class="w-5 h-5 text-cyan-400"></i>
+              2026 底主流 AI 影片工具選型矩陣（Sora 已停運）
+            </h3>
+            <span class="text-xs px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 self-start">
+              點數控管：先抽 4–5 秒草稿驗動線，再升 1080p/4K
+            </span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="ai-models-grid">
+            <!-- 由 JS 渲染 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- 模組 4：9:16 互動安全區模擬器與鏡頭語言                                 -->
+      <!-- ===================================================================== -->
+      <section id="tab-camera" class="tab-panel hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">9:16 豎屏安全區模擬器、鏡頭語言與打光</h2>
+          <p class="text-sm text-slate-400 mt-1">豎屏絕非把相機直立 90 度，而須改採「縱向堆疊（Vertical Stacking）」思維並避開平台 UI 遮擋禁區。</p>
+        </div>
+
+        <!-- 互動式 9:16 安全區視覺模擬器 -->
+        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-7">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- 左側：控制面板與精確像素表 -->
+            <div class="lg:col-span-7 space-y-5">
+              <div>
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                  <i data-lucide="smartphone" class="w-5 h-5 text-cyan-400"></i>
+                  2026 三大平台 9:16 安全區像素計算與即時預覽
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">切換自然貼文／付費廣告與輸出解析度，右側手機畫布將即時顯示安全區與遮擋禁區</p>
+              </div>
+
+              <!-- 控制選項 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label class="text-xs font-semibold text-slate-400">投放類型</label>
+                  <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button onclick="setSafeZoneMode('organic')" id="sz-btn-organic" class="py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition">自然貼文</button>
+                    <button onclick="setSafeZoneMode('ads')" id="sz-btn-ads" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">付費廣告 Ads</button>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <label class="text-xs font-semibold text-slate-400">畫布解析度（自動換算像素）</label>
+                  <select id="sz-res" onchange="updateSafeZone()" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs sm:text-sm text-white">
+                    <option value="1">1080 × 1920（標準 FHD，1×）</option>
+                    <option value="1.3333">1440 × 2560（Meta 推薦高階，4/3×）</option>
+                    <option value="0.6667">720 × 1280（輕量輸出，2/3×）</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- 像素數據顯示卡片 -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 text-center">
+                  <div class="text-[11px] text-slate-400">頂部避讓 Top</div>
+                  <div id="sz-val-top" class="text-lg font-extrabold text-rose-400 mt-0.5">180 px</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 text-center">
+                  <div class="text-[11px] text-slate-400">底部避讓 Bottom</div>
+                  <div id="sz-val-bottom" class="text-lg font-extrabold text-rose-400 mt-0.5">380 px</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-amber-500/30 text-center">
+                  <div class="text-[11px] text-slate-400">左側避讓 Left</div>
+                  <div id="sz-val-left" class="text-lg font-extrabold text-amber-400 mt-0.5">60 px</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-amber-500/30 text-center">
+                  <div class="text-[11px] text-slate-400">右側互動鈕 Right</div>
+                  <div id="sz-val-right" class="text-lg font-extrabold text-amber-400 mt-0.5">150 px</div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-500/30 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold text-emerald-300">核心安全可視區（五官、產品、動態字幕務必落於此框內）</div>
+                  <div id="sz-safe-desc" class="text-xs text-slate-400 mt-0.5">字幕建議擺放於畫面頂部往下 60%–75% 黃金視線帶</div>
+                </div>
+                <div id="sz-safe-dim" class="text-base sm:text-lg font-extrabold text-emerald-400 shrink-0 ml-3">870 × 1360 px</div>
+              </div>
+            </div>
+
+            <!-- 右側：9:16 手機比例即時視覺框 -->
+            <div class="lg:col-span-5 flex justify-center">
+              <div class="relative w-[240px] sm:w-[270px] aspect-[9/16] rounded-[2rem] bg-slate-950 border-4 border-slate-700 shadow-2xl overflow-hidden select-none">
+                <!-- 模擬影片背景漸層 -->
+                <div class="absolute inset-0 bg-gradient-to-b from-slate-800 via-slate-900 to-slate-950"></div>
+
+                <!-- 頂部禁區 -->
+                <div id="sz-overlay-top" class="absolute top-0 left-0 right-0 bg-rose-500/25 border-b border-dashed border-rose-400/70 flex items-center justify-center transition-all duration-300" style="height: 9.375%">
+                  <span class="text-[10px] font-bold text-rose-200 bg-slate-950/70 px-1.5 py-0.5 rounded">頂部導覽列禁區</span>
+                </div>
+
+                <!-- 底部禁區 -->
+                <div id="sz-overlay-bottom" class="absolute bottom-0 left-0 right-0 bg-rose-500/25 border-t border-dashed border-rose-400/70 flex flex-col justify-end p-3 gap-1.5 transition-all duration-300" style="height: 19.79%">
+                  <div class="w-24 h-2 bg-slate-400/40 rounded"></div>
+                  <div class="w-36 h-2 bg-slate-400/30 rounded"></div>
+                  <div id="sz-ad-cta" class="hidden w-full py-1.5 rounded-lg bg-blue-500/80 text-white text-[10px] font-bold text-center mt-1">
+                    付費廣告行動呼籲 CTA 橫條
+                  </div>
+                </div>
+
+                <!-- 右側互動按鈕禁區 -->
+                <div id="sz-overlay-right" class="absolute right-0 bg-amber-500/20 border-l border-dashed border-amber-400/60 flex flex-col items-center justify-center gap-3 transition-all duration-300" style="top: 9.375%; bottom: 19.79%; width: 13.89%">
+                  <div class="w-6 h-6 rounded-full bg-slate-800/80 flex items-center justify-center text-[10px]">❤️</div>
+                  <div class="w-6 h-6 rounded-full bg-slate-800/80 flex items-center justify-center text-[10px]">💬</div>
+                  <div class="w-6 h-6 rounded-full bg-slate-800/80 flex items-center justify-center text-[10px]">✈️</div>
+                </div>
+
+                <!-- 左側邊界 -->
+                <div id="sz-overlay-left" class="absolute left-0 bg-amber-500/15 border-r border-dashed border-amber-400/50 transition-all duration-300" style="top: 9.375%; bottom: 19.79%; width: 5.55%"></div>
+
+                <!-- 中央安全區標示 -->
+                <div id="sz-safe-box" class="absolute border-2 border-emerald-400/80 rounded-lg flex flex-col items-center justify-between py-6 px-2 transition-all duration-300 pointer-events-none" style="top: 9.375%; bottom: 19.79%; left: 5.55%; right: 13.89%">
+                  <span class="text-[10px] font-bold text-emerald-300 bg-emerald-950/90 px-2 py-0.5 rounded-full border border-emerald-500/40">安全可視區</span>
+                  <div class="text-center space-y-1">
+                    <div class="w-12 h-12 mx-auto rounded-full bg-slate-700/80 border border-slate-500 flex items-center justify-center text-lg">👤</div>
+                    <span class="text-[9px] text-slate-300 block">主體五官置中</span>
+                  </div>
+                  <!-- 60-75% 字幕區預覽 -->
+                  <div class="w-full text-center">
+                    <span class="inline-block px-2 py-1 rounded bg-slate-950/85 text-white text-[11px] font-extrabold border border-white/10">
+                      逐字<span class="text-amber-400">高亮</span>字幕帶
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dolly-in vs Zoom-in 視覺動畫對比 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-cyan-400">推鏡（Dolly-in）— 物理空間推進</h3>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">透視關係改變</span>
+            </div>
+            <div class="relative h-36 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+              <!-- 背景層（放大較慢） -->
+              <div class="absolute inset-0 flex items-center justify-around opacity-40 animate-dolly-bg">
+                <div class="w-8 h-24 bg-slate-700 rounded-t-lg"></div>
+                <div class="w-10 h-28 bg-slate-600 rounded-t-lg"></div>
+                <div class="w-8 h-20 bg-slate-700 rounded-t-lg"></div>
+              </div>
+              <!-- 前景主體（放大較快，製造視差） -->
+              <div class="relative z-10 w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-600 shadow-lg shadow-cyan-500/30 flex items-center justify-center text-white font-bold text-xs animate-dolly-fg">
+                主體
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              機身在空間中實際往前推進，前景放大速度明顯快於背景，產生強烈的立體透視與身歷其境電影感。
+            </p>
+          </div>
+
+          <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-violet-400">變焦拉近（Zoom-in）— 焦段壓縮</h3>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-300">空間等比放大</span>
+            </div>
+            <div class="relative h-36 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+              <!-- 整體同步等比放大 -->
+              <div class="absolute inset-0 flex items-center justify-center animate-zoom-all">
+                <div class="absolute inset-0 flex items-center justify-around opacity-40">
+                  <div class="w-8 h-24 bg-slate-700 rounded-t-lg"></div>
+                  <div class="w-10 h-28 bg-slate-600 rounded-t-lg"></div>
+                  <div class="w-8 h-20 bg-slate-700 rounded-t-lg"></div>
+                </div>
+                <div class="relative z-10 w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-400 to-fuchsia-600 shadow-lg shadow-violet-500/30 flex items-center justify-center text-white font-bold text-xs">
+                  主體
+                </div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              機位固定不動、僅改變鏡頭焦段，前景與背景呈等比例放大壓縮，常用於快節奏強調或綜藝喜劇感。
+            </p>
+          </div>
+        </div>
+
+        <!-- 六種景別 & 十種運鏡 & 打光速查 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="camera" class="w-5 h-5 text-cyan-400"></i>
+              六大標準景別（Shot Sizes）
+            </h3>
+            <div class="space-y-2.5 text-xs" id="shot-sizes-list">
+              <!-- 由 JS 渲染 -->
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="move" class="w-5 h-5 text-amber-400"></i>
+              十種核心運鏡 × 光線情緒調度
+            </h3>
+            <div class="flex flex-wrap gap-2" id="camera-moves-tags">
+              <!-- 由 JS 渲染 -->
+            </div>
+            <div class="pt-3 border-t border-slate-800 space-y-2 text-xs text-slate-300">
+              <div class="font-bold text-amber-300">打光與構圖心法：</div>
+              <p>• <strong>柔光 / 倫勃朗光</strong>：口播人像親和力與立體層次；<strong>側光</strong>突顯工藝紋理；<strong>逆光</strong>凸顯熱飲蒸氣與髮絲輪廓；<strong>實用光</strong>（檯燈/招牌）增添真實感。</p>
+              <p>• <strong>七大構圖</strong>：中心構圖、三分法、對稱、引導線、框景、留白（預留字卡）、前景遮擋（埋下遮罩轉場切點）。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- 模組 5：後製特效、動態字幕、四層混音台與去閃爍排障                       -->
+      <!-- ===================================================================== -->
+      <section id="tab-post" class="tab-panel hidden space-y-8">
+        <div>
+          <h2 class="text-2xl font-extrabold text-white">高留存剪輯、動態字幕與四層分貝混音實戰</h2>
+          <p class="text-sm text-slate-400 mt-1">節奏零冗贅（每 3–5 秒視覺重置）、視覺有錨點（逐字高亮字幕）、聽覺有層次（四層混音標準）。</p>
+        </div>
+
+        <!-- 互動式四層音訊混音台 -->
+        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-5 sm:p-7 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                <i data-lucide="sliders" class="w-5 h-5 text-emerald-400"></i>
+                互動式四層音訊混音台（dB 黃金區間模擬）
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">點擊下方情境預設，觀察各音軌分貝變化與「潛意識音效原則」</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setAudioPreset('dialogue')" class="audio-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition">口播教學標準</button>
+              <button onclick="setAudioPreset('twist')" class="audio-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">反轉瞬間（策略靜音）</button>
+              <button onclick="setAudioPreset('montage')" class="audio-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">純視覺無口播</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="audio-channels-grid">
+            <!-- 由 JS 渲染四條音軌推桿 -->
+          </div>
+
+          <div id="audio-preset-note" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-300 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span></span>
+            <span class="shrink-0 px-3 py-1.5 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-mono font-bold">
+              Master: -16 LUFS / -1 dBTP
+            </span>
+          </div>
+        </div>
+
+        <!-- 轉場時間軸視覺化（J-Cut / L-Cut）與 動態字幕實測預覽 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- J-Cut / L-Cut 時間軸對照 -->
+          <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="scissors" class="w-5 h-5 text-cyan-400"></i>
+              無縫轉場與 J-Cut / L-Cut 分離剪輯圖解
+            </h3>
+            <div class="space-y-4 text-xs">
+              <!-- J-Cut -->
+              <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                <div class="flex justify-between font-bold">
+                  <span class="text-cyan-400">J-Cut（先聞其聲，提早 0.5–1 秒）</span>
+                  <span class="text-slate-500">預告場景切換</span>
+                </div>
+                <div class="space-y-1.5 font-mono text-[11px]">
+                  <div class="flex gap-1">
+                    <div class="w-1/2 py-1.5 bg-slate-800 rounded text-center text-slate-300">影像 A</div>
+                    <div class="w-1/2 py-1.5 bg-cyan-600/40 border border-cyan-500/50 rounded text-center text-cyan-200">影像 B</div>
+                  </div>
+                  <div class="flex gap-1">
+                    <div class="w-1/3 py-1.5 bg-slate-800/70 rounded text-center text-slate-400">音訊 A</div>
+                    <div class="w-2/3 py-1.5 bg-emerald-600/40 border border-emerald-500/50 rounded text-center text-emerald-200">音訊 B（提前進場）</div>
+                  </div>
+                </div>
+              </div>
+              <!-- L-Cut -->
+              <div class="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+                <div class="flex justify-between font-bold">
+                  <span class="text-violet-400">L-Cut（話音未落，畫面先切 B-roll）</span>
+                  <span class="text-slate-500">維持情緒連貫</span>
+                </div>
+                <div class="space-y-1.5 font-mono text-[11px]">
+                  <div class="flex gap-1">
+                    <div class="w-1/3 py-1.5 bg-slate-800 rounded text-center text-slate-300">影像 A</div>
+                    <div class="w-2/3 py-1.5 bg-violet-600/40 border border-violet-500/50 rounded text-center text-violet-200">影像 B（切入 B-roll）</div>
+                  </div>
+                  <div class="flex gap-1">
+                    <div class="w-2/3 py-1.5 bg-amber-600/40 border border-amber-500/50 rounded text-center text-amber-200">音訊 A（口播延續）</div>
+                    <div class="w-1/3 py-1.5 bg-slate-800/70 rounded text-center text-slate-400">音訊 B</div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-slate-400 leading-relaxed">
+                <strong>實戰原則</strong>：前 3 秒永遠保留俐落硬切最大化視覺衝擊；中段克制挑 1–2 處施作 J/L-Cut，視覺上交替使用<strong>匹配剪輯（Match Cut）</strong>、<strong>前景遮罩轉場</strong>與<strong>變速曲線＋光流法</strong>。
+              </p>
+            </div>
+          </div>
+
+          <!-- 動態字幕規範與即時樣式預覽 -->
+          <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="subtitles" class="w-5 h-5 text-amber-400"></i>
+                2026 逐字高亮動態字幕規範預覽
+              </h3>
+              <div class="flex gap-1.5">
+                <button onclick="setCaptionColor('amber')" class="w-5 h-5 rounded-full bg-amber-400 border-2 border-white"></button>
+                <button onclick="setCaptionColor('cyan')" class="w-5 h-5 rounded-full bg-cyan-400 border-2 border-transparent"></button>
+                <button onclick="setCaptionColor('emerald')" class="w-5 h-5 rounded-full bg-emerald-400 border-2 border-transparent"></button>
+              </div>
+            </div>
+
+            <!-- 模擬手機字幕預覽框 -->
+            <div class="h-32 rounded-2xl bg-gradient-to-tr from-slate-950 via-slate-800 to-slate-900 border border-slate-700 flex items-center justify-center p-4">
+              <div class="px-4 py-2 rounded-xl bg-black/75 text-center shadow-lg">
+                <span class="text-lg sm:text-xl font-black tracking-wide text-white">
+                  問題不在設備，而在<span id="caption-highlight" class="text-amber-400 inline-block scale-105 ml-1">第一個畫面</span>
+                </span>
+              </div>
+            </div>
+
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300">
+              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">📐 字級：<strong>36–48 px</strong>（快節奏 48–60 px）</li>
+              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">🎨 對比度：<strong>≥ 4.5:1</strong>（白字＋60–80% 黑底框）</li>
+              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">📏 版面：同屏上限 <strong>2 行</strong>、單句 ≤ 15 字</li>
+              <li class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">⏱️ 時機：<strong>領先語音 0.1–0.3 秒</strong>出現</li>
+            </ul>
+            <p class="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/20 px-3 py-2 rounded-xl">
+              ⚠️ 避坑：常規字幕切忌使用紅色（易引發錯誤警告心理聯想，且不利紅綠色盲觀眾）。
+            </p>
+          </div>
+        </div>
+
+        <!-- 實拍＋AI 混合工作流去閃爍排障 & 2026 剪輯軟體選型 -->
+        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 space-y-5">
+          <h3 class="text-base font-bold text-white flex items-center gap-2">
+            <i data-lucide="wand-2" class="w-5 h-5 text-violet-400"></i>
+            「實拍 A-roll＋AI B-roll」混合工作流去閃爍指南 & 2026 剪輯軟體
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+              <div class="font-bold text-cyan-400 text-sm">1. 生成端（治本）</div>
+              <p class="text-slate-400 leading-relaxed">堅持清晰首幀 I2V、鎖定首尾幀、採平緩推鏡（避開 360° 環繞），單段 5–8 秒且至少 720p 輸出，勿用 480p 硬放大。</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+              <div class="font-bold text-violet-400 text-sm">2. 後製端（治標與融合）</div>
+              <p class="text-slate-400 leading-relaxed">手部崩壞或換臉直接裁切重抽；改用時間軸連貫升頻器（如 Topaz），補上<strong>合成動態模糊</strong>並對整支成片統一疊加極細微<strong>底片顆粒（Film Grain）</strong>。</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
+              <div class="font-bold text-emerald-400 text-sm">3. 專業去閃爍與軟體選型</div>
+              <p class="text-slate-400 leading-relaxed"><strong>CapCut</strong>（單兵快剪＋Seedance 2.0）、<strong>Premiere 26.5</strong>（Generative Extend＋Media Intelligence）、<strong>DaVinci Resolve 20 Studio</strong>（AI 語音隔離＋Magic Mask 2＋內建 Deflicker / BCC Flicker Fixer）。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- 模組 6：全流程 6 步 SOP 檢核表與 48 小時數據復盤診斷器                  -->
+      <!-- ===================================================================== -->
+      <section id="tab-sop" class="tab-panel hidden space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-white">短影音標準作業檢核表（SOP）與 48h 數據復盤</h2>
+            <p class="text-sm text-slate-400 mt-1">勾選狀態會自動儲存於瀏覽器，每次出片前逐項確認，穩定複製高留存產能。</p>
+          </div>
+          <button onclick="resetSopChecklist()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 self-start transition">
+            重設全部勾選
+          </button>
+        </div>
+
+        <!-- 進度條總覽 -->
+        <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 space-y-3">
+          <div class="flex items-center justify-between text-sm">
+            <span class="font-bold text-white">目前發布前準備完成度</span>
+            <span id="main-sop-text" class="font-extrabold text-emerald-400">0 / 12 項（0%）</span>
+          </div>
+          <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div id="main-sop-bar" class="h-full bg-gradient-to-r from-cyan-500 via-blue-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 6 大階段可勾選清單 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="sop-cards-container">
+          <!-- 由 JS 渲染 -->
+        </div>
+
+        <!-- 互動工具：發布 48 小時後基準復盤診斷器 -->
+        <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-violet-950/40 border border-violet-500/30 p-6 space-y-5">
+          <div>
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="stethoscope" class="w-5 h-5 text-violet-400"></i>
+              發布 48 小時後數據診斷器（以自身近期同長度作品為基準）
+            </h3>
+            <p class="text-xs text-slate-400 mt-1">切忌發布 1 小時就憑直覺改方向！點擊你目前在後台看到的異常症狀，取得精準迭代對策：</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="showDiagnosis('hook')" id="diag-btn-hook" class="diag-btn p-4 rounded-2xl bg-slate-950 border border-slate-700 hover:border-violet-400 text-left transition">
+              <div class="text-xs font-bold text-rose-400 mb-1">症狀 A</div>
+              <div class="text-sm font-bold text-white">前 3 秒跳過／滑走率偏高</div>
+            </button>
+            <button onclick="showDiagnosis('mid')" id="diag-btn-mid" class="diag-btn p-4 rounded-2xl bg-slate-950 border border-slate-700 hover:border-violet-400 text-left transition">
+              <div class="text-xs font-bold text-amber-400 mb-1">症狀 B</div>
+              <div class="text-sm font-bold text-white">開頭留存佳，但中段驟降</div>
+            </button>
+            <button onclick="showDiagnosis('reach')" id="diag-btn-reach" class="diag-btn p-4 rounded-2xl bg-slate-950 border border-slate-700 hover:border-violet-400 text-left transition">
+              <div class="text-xs font-bold text-cyan-400 mb-1">症狀 C</div>
+              <div class="text-sm font-bold text-white">完播率佳，但難以破圈擴散</div>
+            </button>
+          </div>
+
+          <div id="diag-result" class="p-5 rounded-2xl bg-slate-950/90 border border-slate-800 text-sm text-slate-300 leading-relaxed">
+            👆 請點選上方任一後台數據症狀，查看 2026 演算法對應的精準修復動作。
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- 核心互動邏輯腳本                                                        -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. 全域資料定義（忠實萃取自《2026 短影音製作全攻略》）
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'algo', label: '趨勢與演算法', icon: 'bar-chart-3', badge: '3 平台' },
+      { id: 'script', label: '腳本與 18 鉤子', icon: 'file-text', badge: '試算器' },
+      { id: 'prompt', label: 'AI 提示詞工作室', icon: 'sparkles', badge: '生成器' },
+      { id: 'camera', label: '9:16 安全區與運鏡', icon: 'smartphone', badge: '模擬器' },
+      { id: 'post', label: '剪輯字幕與混音台', icon: 'sliders', badge: '4 層混音' },
+      { id: 'sop', label: 'SOP 檢核與復盤', icon: 'check-square', badge: '6 階段' },
+    ];
+
+    const PLATFORM_DATA = {
+      tiktok: {
+        name: 'TikTok',
+        color: 'cyan',
+        stats: [
+          { label: '全球日均使用', value: '95 分鐘' },
+          { label: '2026 平均互動率', value: '2.60%', note: '較 2025 年 3.70% 下滑' },
+          { label: '當作搜尋引擎比例', value: '49%', note: '短影音 SEO 極關鍵' },
+        ],
+        signals: [
+          { name: '平均觀看時長 & 完播率', weight: 96 },
+          { name: '重播／無縫循環率（Loop）', weight: 90 },
+          { name: '三層 SEO 關鍵字（口播＋字卡＋文案）', weight: 82 },
+          { name: '既有粉絲首波測試池互動速度', weight: 78 },
+        ],
+        tips: [
+          '官方從未公布固定「70% 完播門檻」，實際是「相較同長度影片留存越佳，推播池越廣」，看完較長影片為強訊號。',
+          '前 3 秒口播、畫面字卡與貼文文案開頭務必同步置入核心搜尋關鍵字，承接長尾搜尋流量。',
+          '若含擬真 AI 人物或聲音，務必開啟 AIGC / AI Disclosure 標記避免限流。',
+        ],
+      },
+      reels: {
+        name: 'Instagram Reels',
+        color: 'violet',
+        stats: [
+          { label: '佔 IG 總停留時間', value: '50%' },
+          { label: '2026 平均互動率', value: '0.45%', note: 'Socialinsider 基準' },
+          { label: '非粉絲破圈王牌', value: '私訊轉傳', note: 'Sends per reach' },
+        ],
+        signals: [
+          { name: '每觸及私訊分享率（Sends per reach）', weight: 98 },
+          { name: '平均觀看時長（含前 3 秒跳過率）', weight: 92 },
+          { name: '每觸及按讚率（Likes per reach）', weight: 80 },
+          { name: '原創度 & 無他站浮水印', weight: 88 },
+        ],
+        tips: [
+          'Adam Mosseri 明確定調：「私訊轉傳給朋友」對拓展非粉絲觸及最具決定性，權重遠高於留言！請設計值得轉傳的清單、攻略或共鳴金句。',
+          '使用第三方剪輯軟體不會遭降權，但「殘留他站浮水印或 App Logo」會明確被減少分發。',
+          '善用「試映 Reels（Trial Reels）」向非粉絲測試新創意，完全不傷主帳號權重。',
+        ],
+      },
+      shorts: {
+        name: 'YouTube Shorts',
+        color: 'rose',
+        stats: [
+          { label: '全球日均觀看', value: '2,000 億次' },
+          { label: '2026 平均互動率', value: '0.30%', note: '微幅上升' },
+          { label: '搭配長片曝光加成', value: '+40%–60%', note: '每月≥1支 8–12 分長片' },
+        ],
+        signals: [
+          { name: '選擇觀看 vs. 滑走率（Stayed to watch）', weight: 96 },
+          { name: '有效觀看時長（Engaged Views，決定分潤）', weight: 92 },
+          { name: '觀影滿意度（無「不感興趣」、重播、續看）', weight: 88 },
+          { name: '相關影片導流長片互動', weight: 76 },
+        ],
+        tips: [
+          '2026 年 6/25 已退場倒讚按鈕，改以「不感興趣／不要推薦此頻道」與滿意度問卷評估品質，切忌標題黨造成開頭高點閱卻秒滑走。',
+          '公開「觀看次數」啟動即計次，但決定 YPP 分潤的是排除秒滑走的「有效觀看（Engaged Views）」。',
+          '以自身頻道近期同長度、同題材作品中位數作為診斷基準，15–50 秒易維持緊湊節奏。',
+        ],
+      },
+    };
+
+    const HOOK_LIBRARY = [
+      { cat: '痛點與情境', title: '痛點點名', example: '「你是不是也卡在第一句？」', why: '快速篩選精準受眾，觸發「這在說我」的歸屬感' },
+      { cat: '痛點與情境', title: '身份點名', example: '「第一次接案的人先看這裡」', why: '鎖定特定族群，適合知識教學與專業服務' },
+      { cat: '痛點與情境', title: '限定情境', example: '「下雨天來店裡的人，最常問這一題」', why: '具象化生活場景，提升門市與在地轉換率' },
+      { cat: '痛點與情境', title: '時間壓力', example: '「這個補助只到本週五，三步教你先送件」', why: '僅限真實可驗證之截止期限，切忌假稀缺' },
+      { cat: '反常識與衝突', title: '常見誤解', example: '「問題不在設備，而在第一個畫面」', why: '挑戰既定認知，強制中斷觀眾滑動慣性' },
+      { cat: '反常識與衝突', title: '反差揭示', example: '「看起來最簡單，卻最容易做錯」', why: '利用認知落差吸引專業評測與教學觀眾' },
+      { cat: '反常識與衝突', title: '觀點衝突', example: '「不是影片越滿，資訊就越清楚」', why: '建立鮮明個人 IP 觀點，帶動留言討論' },
+      { cat: '反常識與衝突', title: '逆向開場', example: '「別再每天發三支短影音了，這只會毀掉帳號」', why: 'Opus 數據證實具備極高前 3 秒留存表現' },
+      { cat: '視覺與結果前置', title: '結果先看', example: '「先看做完後的差別」（直接展示 Before/After）', why: '首幀強視覺刺激直接壓低滑走率' },
+      { cat: '視覺與結果前置', title: '過程揭示', example: '「從一張照片，變成 15 秒電影級短片」', why: '適合 AI 工具教學、手作與改裝過程' },
+      { cat: '視覺與結果前置', title: '細節特寫', example: '（異常材質、流心瞬間或手勢微距特寫開場）', why: '靠視覺奇觀與質感先聲奪人' },
+      { cat: '視覺與結果前置', title: '視覺奇觀', example: '（日常物件出現反常卻可理解的變化）', why: '最適合 AI 特效展示與品牌創意吸睛' },
+      { cat: '視覺與結果前置', title: '情緒瞬間', example: '（以微表情或肢體動作取代旁白開場）', why: '引發情感共鳴，適合劇情與生活 Vlog' },
+      { cat: '數字與對比', title: '數字清單', example: '「三個判斷，先避開最大的錯」', why: '給予明確預期與資訊結構，拉升收藏率' },
+      { cat: '數字與對比', title: '對比選擇', example: '「便宜和適合，通常不是同一件事」', why: '切中消費決策痛點，強化商業轉換' },
+      { cat: '數字與對比', title: '非整數具體數字', example: '「我寫了 3,247 封開發信，發現這 1 個規律」', why: '非整數實證數據傳遞真實感並降低戒心' },
+      { cat: '懸念與信任', title: '好奇缺口', example: '「她最後沒有按下送出……」', why: '利用未閉合資訊缺口強力驅動完播' },
+      { cat: '懸念與信任', title: '提問／回覆／信任流程', example: '「先讓你看我們怎麼檢查，而不是先談效果」', why: '回覆粉絲提問或公開專業流程，建立深度信任' },
+    ];
+
+    const AI_MODELS = [
+      {
+        name: 'Google Veo 3.1',
+        tag: '影音同步天花板',
+        tagColor: 'cyan',
+        spec: '4/6/8 秒｜最高原生 4K（Flow / Gemini）',
+        strength: '一次同步產出影像、對白嘴型、環境音與配樂；寫實電影質感與繁中長句理解最自然。',
+        note: 'Google AI Pro（台灣 NT$650/月）付費可商用；對白採「說話者: 台詞」不加引號，支援 [00:00-00:02] 時間戳記多鏡語法。',
+      },
+      {
+        name: 'Runway Gen-4 / 4.5',
+        tag: '商業級精準控鏡',
+        tagColor: 'violet',
+        spec: 'Gen-4.5: 2–10 秒（12 credits/秒）｜Gen-4 最高 16 秒',
+        strength: '產品幾何結構最穩，具 Motion Brush、攝影機滑桿、首尾幀鎖定與 Multi-shot 一致性，適合品牌片。',
+        note: '嚴禁寫負面提示詞！精細運鏡建議用英文撰寫；Standard 約 US$15/月起含商用權。',
+      },
+      {
+        name: 'Kling 3.0 / 4.0（可靈）',
+        tag: '流暢動作與高 CP 值',
+        tagColor: 'emerald',
+        spec: '4.0 支援 3–30 秒｜720p / 1080p / 4K',
+        strength: '快動作運鏡與中華文化場景強悍；3.0 Omni 支援 3–8 秒影片鎖定角色與聲紋，4.0 大幅修正對嘴漂移。',
+        note: '中文文化理解極佳，支援原生負面提示詞與「音訊負面詞」，付費版享商用授權。',
+      },
+      {
+        name: 'Seedance 2.0（CapCut 內建）',
+        tag: '繁中一站式剪輯流',
+        tagColor: 'amber',
+        spec: 'CapCut Pro 月附 1,200 點（Mini 最高生 240 秒 720p）',
+        strength: '免跳轉外部網站即可生片並直接剪輯配音，支援首尾幀鎖定與多鏡頭角色對話。',
+        note: '原生繁中介面，單兵效率最高；商業專案使用須留意肖像授權條款。',
+      },
+      {
+        name: 'Pika 2.5',
+        tag: '社群趣味視覺奇觀',
+        tagColor: 'rose',
+        spec: '短片段快速迭代',
+        strength: '獨家 Pikaffects 趣味特效，新手門檻最低，極適合製作黃金 3 秒吸睛開頭。',
+        note: '強烈建議用英文撰寫提示詞，寫實對嘴偏弱；付費點數方案可商用。',
+      },
+      {
+        name: 'Hailuo AI / Luma Ray',
+        tag: '情緒特寫與物理流體',
+        tagColor: 'blue',
+        spec: '短片段快速測試',
+        strength: 'Hailuo 專精 1–2 位角色細膩臉部情緒；Luma 擅長布料水流物理動態與流暢圖生影片。',
+        note: 'Luma 提示詞建議精簡於 60 字內，聚焦單一主體與單一明確運鏡。',
+      },
+    ];
+
+    const SHOT_SIZES = [
+      { name: '遠景 Extreme Long / Long Shot', desc: '交代宏觀環境、空間規模或孤立感（旅遊定場、空拍）' },
+      { name: '全景 Full Shot', desc: '完整呈現全身動作、走位與空間關係（穿搭、運動教學）' },
+      { name: '中景 Medium Shot', desc: '腰上或膝上構圖，兼具對話感與互動性（知識口播主鏡）' },
+      { name: '中近景 Medium Close-up', desc: '胸上構圖，兼顧表情與手部動作（開箱、手沖咖啡示範）' },
+      { name: '近景 Close-up', desc: '聚焦微表情反應或物件接觸瞬間（情緒轉折、按開關）' },
+      { name: '特寫／微距 Extreme Close-up', desc: '極致放大眼神、材質纖維、蒸氣水珠（黃金 3 秒奇觀鉤子）' },
+    ];
+
+    const CAMERA_MOVES = [
+      '固定 Static（口播可信度）',
+      '慢推 Slow Dolly-in（聚焦情緒）',
+      '拉遠 Pull Back（反轉揭露）',
+      '橫搖／直搖 Pan / Tilt（掃視陳列）',
+      '跟拍 Tracking（行走臨場感）',
+      '環繞 Orbit / Arc（產品英雄鏡）',
+      '升降 Pedestal / Crane（開場氣勢）',
+      '甩鏡 Whip Pan（快節奏轉場）',
+      '手持 Handheld（UGC 真實感）',
+      '焦點轉移 Rack Focus（前後景交接）',
+    ];
+
+    const AUDIO_PRESETS = {
+      dialogue: {
+        note: '標準口播混音：人聲永遠是主角（-6 dB），配樂低 16–20 dB 退居襯底，音效保持「潛意識原則」（若在口播中明顯察覺通常已過大 5–8 dB），單切點最多 1–2 個音效。',
+        channels: [
+          { name: '1. 口播人聲 Dialogue', db: '-6 dB', pct: 85, color: 'emerald', desc: '核心主角，清晰飽和不爆音' },
+          { name: '2. 背景音樂 BGM', db: '-24 dB', pct: 32, color: 'cyan', desc: '建議 -22 至 -26 dB 襯托氛圍' },
+          { name: '3. 轉場／強調音效 SFX', db: '-22 dB', pct: 38, color: 'amber', desc: '建議 -20 至 -25 dB，切點上限 2 個' },
+          { name: '4. 環境底噪 Ambient Beds', db: '-34 dB', pct: 16, color: 'violet', desc: '極微弱咖啡廳／鍵盤聲消除乾澀感' },
+        ],
+      },
+      twist: {
+        note: '策略性靜音留白：在笑點或關鍵反轉揭曉前 0.5 秒，刻意將 BGM 完全抽空製造瞬間寂靜，再以單一低頻重擊（Impact Boom）帶出反轉，張力遠勝花哨濾鏡！',
+        channels: [
+          { name: '1. 口播人聲 Dialogue', db: '-5 dB', pct: 88, color: 'emerald', desc: '關鍵反轉台詞清晰突出' },
+          { name: '2. 背景音樂 BGM', db: '-∞ dB (靜音)', pct: 2, color: 'rose', desc: '反轉前瞬間抽空製造真空張力' },
+          { name: '3. 轉場／強調音效 SFX', db: '-18 dB', pct: 52, color: 'amber', desc: '單一低頻重擊或倒數滴答聲' },
+          { name: '4. 環境底噪 Ambient Beds', db: '-38 dB', pct: 10, color: 'violet', desc: '降至極低放大寂靜反差' },
+        ],
+      },
+      montage: {
+        note: '純視覺無口播片段：拉高 BGM 作為節奏主導並對齊重拍卡點，但務必在影片最後 20% 逐漸壓低配樂（Fade out），防止結尾戛然而止顯得廉價。',
+        channels: [
+          { name: '1. 口播人聲 Dialogue', db: '無口播', pct: 0, color: 'slate', desc: '純視覺節奏敘事' },
+          { name: '2. 背景音樂 BGM', db: '-10 dB', pct: 76, color: 'cyan', desc: '主導視覺卡點，結尾 20% 漸弱' },
+          { name: '3. 轉場／強調音效 SFX', db: '-16 dB', pct: 58, color: 'amber', desc: '短風聲 Whooshes (<0.3s) 配合轉場' },
+          { name: '4. 環境底噪 Ambient Beds', db: '-26 dB', pct: 28, color: 'violet', desc: '保留現場環境音增加真實質感' },
+        ],
+      },
+    };
+
+    const SOP_STEPS = [
+      {
+        stage: '階段 1：腳本定錨與朗讀校準',
+        items: [
+          { id: 's1_1', text: '確認單支影片只講透 1 個核心重點，並以四欄表規劃；實測朗讀 15s (55–75字) / 30s (110–150字)。' },
+          { id: 's1_2', text: '0–3 秒直接拋出可兌現之鉤子（禁自我介紹），並於口播、首幀字卡、文案開頭三層埋入 SEO 關鍵字。' },
+        ],
+      },
+      {
+        stage: '階段 2：分鏡與 AI 提示詞控管',
+        items: [
+          { id: 's2_1', text: 'AI 鏡頭優先採「高解析首幀靜圖＋I2V」驅動，嚴守一鏡一動作，先抽 4–5 秒草稿驗動線再升畫質。' },
+          { id: 's2_2', text: '遵守各模型語法邊界（Runway 禁否定句、Veo 3.1 介面鎖 9:16 且對白採冒號無引號）。' },
+        ],
+      },
+      {
+        stage: '階段 3：構圖與安全區疊圖檢查',
+        items: [
+          { id: 's3_1', text: '採縱向層次取景，確認主體五官、產品與字幕全落於 1080×1920 通用安全區（上180/下380/左60/右150）。' },
+          { id: 's3_2', text: '若預計投遞付費廣告（Ads），底部淨空已額外拉高至 672 px 以上避開 CTA 橫條。' },
+        ],
+      },
+      {
+        stage: '階段 4：剪輯、字幕與混音品管',
+        items: [
+          { id: 's4_1', text: '清淨氣口、每 3–5 秒提供視覺變化；前 3 秒俐落硬切，逐字高亮字幕 36–60px、上限 2 行、領先語音 0.1–0.3s。' },
+          { id: 's4_2', text: '人聲 -6 dB、配樂 -22~-26 dB、音效 -20~-25 dB（單切點上限 2 個），匯出前「閉眼純聽一遍」檢驗。' },
+        ],
+      },
+      {
+        stage: '階段 5：去浮水印與 AI 合規揭露',
+        items: [
+          { id: 's5_1', text: '匯出完全無第三方工具或他站浮水印的乾淨母帶（避免 IG Reels 降權）。' },
+          { id: 's5_2', text: '若含擬真 AI 人物／事件／人聲，已依平台規範主動開啟 AI 揭露標記，並歸檔提示詞與商用授權紀錄。' },
+        ],
+      },
+      {
+        stage: '階段 6：發布 48 小時後基準復盤',
+        items: [
+          { id: 's6_1', text: '忍住前 1 小時不憑直覺亂改，滿 48 小時後以「自身近期同長度、同題材作品」為基準比對數據。' },
+          { id: 's6_2', text: '鎖定單一最大漏斗斷點（前 3 秒 / 中段留存 / 分享破圈），將具體調整變數寫入下一支腳本。' },
+        ],
+      },
+    ];
+
+    // =========================================================================
+    // 2. 通用 UI 工具：Toast 與相容 iFrame 的剪貼簿複製
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colorClass = type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+        : 'bg-slate-900/95 border-cyan-500/50 text-cyan-200';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colorClass}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    function copyText(text, successMsg = '已複製到剪貼簿！') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          showToast(successMsg);
+        } else {
+          showToast('請手動選取文字複製', 'info');
+        }
+      } catch (err) {
+        showToast('複製發生錯誤，請手動複製', 'info');
+      }
+    }
+
+    function copyTextById(elementId, successMsg) {
+      const el = document.getElementById(elementId);
+      if (el) copyText(el.textContent, successMsg);
+    }
+
+    // =========================================================================
+    // 3. 導覽列渲染與分頁切換
+    // =========================================================================
+    let currentTab = 'algo';
+
+    function renderNavigation() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = item.id === currentTab;
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold transition ${
+            active
+              ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 shadow-sm'
+              : 'text-slate-400 hover:text-slate-100 hover:bg-slate-900 border border-transparent'
+          }">
+            <span class="flex items-center gap-3">
+              <i data-lucide="${item.icon}" class="w-4 h-4 ${active ? 'text-cyan-400' : 'text-slate-500'}"></i>
+              ${item.label}
+            </span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full ${
+              active ? 'bg-cyan-500/20 text-cyan-200' : 'bg-slate-800 text-slate-400'
+            }">${item.badge}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = item.id === currentTab;
+        return `
+          <button onclick="switchTab('${item.id}')" class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition ${
+            active
+              ? 'bg-cyan-500 text-slate-950'
+              : 'bg-slate-900 text-slate-400 border border-slate-800'
+          }">
+            <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i>
+            ${item.label}
+          </button>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+      });
+      renderNavigation();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. 模組 1：三大平台演算法切換器
+    // =========================================================================
+    function selectPlatform(key) {
+      const data = PLATFORM_DATA[key];
+      if (!data) return;
+
+      document.querySelectorAll('.platform-btn').forEach(btn => {
+        const isSelected = btn.dataset.platform === key;
+        btn.className = isSelected
+          ? 'platform-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition shadow'
+          : 'platform-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition';
+      });
+
+      const barColors = {
+        cyan: 'from-cyan-500 to-blue-500',
+        violet: 'from-violet-500 to-fuchsia-500',
+        rose: 'from-rose-500 to-orange-500',
+      };
+
+      const container = document.getElementById('platform-detail-container');
+      container.innerHTML = `
+        <div class="lg:col-span-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
+            ${data.stats.map(s => `
+              <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-slate-400">${s.label}</div>
+                  ${s.note ? `<div class="text-[11px] text-slate-500 mt-0.5">${s.note}</div>` : ''}
+                </div>
+                <div class="text-xl font-extrabold text-white">${s.value}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+            <div class="text-xs font-bold text-slate-300">2026 核心排序訊號權重示意</div>
+            ${data.signals.map(sig => `
+              <div class="space-y-1">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-300">${sig.name}</span>
+                  <span class="text-slate-400 font-mono">${sig.weight}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r ${barColors[data.color]} rounded-full transition-all duration-500" style="width: ${sig.weight}%"></div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="lg:col-span-7 rounded-2xl bg-slate-950 border border-slate-800 p-5 sm:p-6 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h4 class="text-lg font-extrabold text-white">${data.name} 實戰操作與避坑要點</h4>
+              <span class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">2026 實測規則</span>
+            </div>
+            <ul class="space-y-3.5">
+              ${data.tips.map((tip, idx) => `
+                <li class="flex items-start gap-3 text-sm text-slate-300 leading-relaxed">
+                  <span class="w-6 h-6 rounded-lg bg-slate-800 text-cyan-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                  <span>${tip}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+          <div class="pt-3 border-t border-slate-800 text-xs text-slate-500">
+            提示：跨平台發布時，請務必匯出無浮水印乾淨母帶，並針對各平台核心指標微調文案與 CTA。
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. 模組 2：腳本語速字數試算器 & 18 種鉤子篩選庫
+    // =========================================================================
+    function analyzeScript() {
+      const text = document.getElementById('script-input').value;
+      const targetSec = parseInt(document.getElementById('script-target-sec').value, 10);
+      const speed = parseFloat(document.getElementById('script-speed').value);
+
+      // 計算去除空白與標點的有效中英數字元
+      const cleanText = text.replace(/[\s，。、！？「」『』（）()：；,.!?\-—…]/g, '');
+      const charCount = cleanText.length;
+      const estSeconds = charCount > 0 ? (charCount / speed) : 0;
+
+      // 建議字數區間
+      const budgets = { 15: [55, 75], 30: [110, 150], 60: [220, 300] };
+      const [minB, maxB] = budgets[targetSec];
+
+      document.getElementById('stat-chars').textContent = charCount;
+      document.getElementById('stat-seconds').textContent = estSeconds.toFixed(1);
+      document.getElementById('stat-budget-hint').textContent = `目標：${minB}–${maxB} 字`;
+
+      const paceEl = document.getElementById('stat-pace-status');
+      if (charCount === 0) {
+        paceEl.textContent = '尚未輸入台詞';
+        paceEl.className = 'text-[11px] text-slate-400 mt-1';
+      } else if (estSeconds > targetSec * 1.12) {
+        paceEl.textContent = `⚠️ 超時約 ${(estSeconds - targetSec).toFixed(1)} 秒，建議精簡`;
+        paceEl.className = 'text-[11px] text-rose-400 font-semibold mt-1';
+      } else if (estSeconds < targetSec * 0.72) {
+        paceEl.textContent = '💡 偏短，可補實例或預留視覺留白';
+        paceEl.className = 'text-[11px] text-amber-400 font-semibold mt-1';
+      } else {
+        paceEl.textContent = '✅ 秒數配額精準達標！';
+        paceEl.className = 'text-[11px] text-emerald-400 font-semibold mt-1';
+      }
+
+      // 檢核首句鉤子 & 單句長度
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      const hookCheckEl = document.getElementById('check-hook-len');
+      const longLinesEl = document.getElementById('check-long-lines');
+      const writtenEl = document.getElementById('check-written-words');
+
+      if (lines.length === 0) {
+        hookCheckEl.className = 'p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-400';
+        hookCheckEl.textContent = '• 首句鉤子字數：待輸入（建議 ≤ 15 字）';
+        longLinesEl.className = 'p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-400';
+        longLinesEl.textContent = '• 單句長度檢核：待輸入（建議每句 ≤ 15 字，保留氣口）';
+        writtenEl.className = 'p-3 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-400';
+        writtenEl.textContent = '• 書面腔偵測：自動偵測「進行、具備、倘若、自我介紹」等雷區詞';
+        return;
+      }
+
+      const firstLineLen = lines[0].replace(/[\s，。、！？「」]/g, '').length;
+      if (firstLineLen <= 15) {
+        hookCheckEl.className = 'p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-emerald-300';
+        hookCheckEl.textContent = `✅ 首句鉤子 ${firstLineLen} 字，節奏俐落！`;
+      } else {
+        hookCheckEl.className = 'p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-amber-300';
+        hookCheckEl.textContent = `⚠️ 首句達 ${firstLineLen} 字，建議壓縮至 15 字內抓住前 3 秒。`;
+      }
+
+      const overLines = lines.filter(l => l.replace(/[\s，。、！？「」]/g, '').length > 15);
+      if (overLines.length === 0) {
+        longLinesEl.className = 'p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-emerald-300';
+        longLinesEl.textContent = `✅ 全部 ${lines.length} 句皆 ≤ 15 字，換氣氣口極佳！`;
+      } else {
+        longLinesEl.className = 'p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-amber-300';
+        longLinesEl.textContent = `⚠️ 有 ${overLines.length} 句超過 15 字，建議拆短句避免口播喘不過氣。`;
+      }
+
+      const stiffPatterns = ['進行', '具備', '倘若', '若有相關需求', '本產品', '大家好我是', '哈囉大家好'];
+      const foundStiff = stiffPatterns.filter(word => text.includes(word));
+      if (foundStiff.length === 0) {
+        writtenEl.className = 'p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-emerald-300';
+        writtenEl.textContent = '✅ 未偵測到僵硬書面腔或冷流量自我介紹！';
+      } else {
+        writtenEl.className = 'p-3 rounded-xl bg-rose-950/30 border border-rose-500/30 text-rose-300';
+        writtenEl.textContent = `🚨 偵測到雷區詞：【${foundStiff.join('、')}】建議改為自然口語並砍掉自我介紹！`;
+      }
+    }
+
+    function loadSampleScript() {
+      document.getElementById('script-target-sec').value = '30';
+      document.getElementById('script-speed').value = '4.5';
+      document.getElementById('script-input').value =
+`問題不在設備，而在第一個畫面。
+很多人拍短影音都會先自我介紹，
+但前 3 秒觀眾根本還不認識你，
+手指一滑你就失去這波流量了。
+真正高完播的腳本其實只要三步：
+第一，開頭直接丟出觀眾痛點。
+第二，30 秒只講透一個核心解法。
+第三，把結尾最後半句接回開頭。
+試著把這支片存起來照著改，
+而這就是為什麼我一直強調——`;
+      analyzeScript();
+      showToast('已載入 30 秒無縫循環腳本範本！');
+    }
+
+    function clearScriptTester() {
+      document.getElementById('script-input').value = '';
+      analyzeScript();
+    }
+
+    let currentHookCat = '全部';
+    function renderHooks() {
+      const cats = ['全部', '痛點與情境', '反常識與衝突', '視覺與結果前置', '數字與對比', '懸念與信任'];
+      document.getElementById('hook-filter-bar').innerHTML = cats.map(c => `
+        <button onclick="filterHooks('${c}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+          c === currentHookCat
+            ? 'bg-violet-500 text-white shadow'
+            : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-white'
+        }">${c}</button>
+      `).join('');
+
+      const list = currentHookCat === '全部' ? HOOK_LIBRARY : HOOK_LIBRARY.filter(h => h.cat === currentHookCat);
+      document.getElementById('hook-cards-grid').innerHTML = list.map(h => `
+        <div onclick="copyText('${h.example.replace(/'/g, "\\'")}', '已複製鉤子句型！')" class="cursor-pointer group p-4 rounded-2xl bg-slate-950 border border-slate-800 hover:border-violet-500/50 transition space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-violet-500/15 text-violet-300">${h.cat}</span>
+            <span class="text-[11px] text-slate-500 group-hover:text-violet-300 transition flex items-center gap-1">
+              <i data-lucide="copy" class="w-3 h-3"></i> 複製
+            </span>
+          </div>
+          <div class="font-bold text-white text-sm">${h.title}</div>
+          <div class="text-xs text-cyan-300 font-medium">${h.example}</div>
+          <div class="text-[11px] text-slate-400 leading-relaxed">${h.why}</div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function filterHooks(cat) {
+      currentHookCat = cat;
+      renderHooks();
+    }
+
+    // =========================================================================
+    // 6. 模組 3：AI 提示詞工作室與 2026 模型矩陣
+    // =========================================================================
+    function switchPromptMode(mode) {
+      const isLlm = mode === 'llm';
+      document.getElementById('prompt-mode-llm').classList.toggle('hidden', !isLlm);
+      document.getElementById('prompt-mode-video').classList.toggle('hidden', isLlm);
+
+      document.getElementById('btn-pm-llm').className = isLlm
+        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-cyan-500 text-slate-950 transition'
+        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      document.getElementById('btn-pm-video').className = !isLlm
+        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-500 text-white transition'
+        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+    }
+
+    function buildLlmPrompt() {
+      const [dur, words] = document.getElementById('llm-dur').value.split('|');
+      const hook = document.getElementById('llm-hook').value;
+      const audience = document.getElementById('llm-audience').value.trim() || '目標受眾';
+      const topic = document.getElementById('llm-topic').value.trim() || '單一核心重點';
+      const seo = document.getElementById('llm-seo').value.trim() || '核心關鍵字';
+      const narrative = document.getElementById('llm-narrative').value;
+      const ending = document.getElementById('llm-ending').value;
+
+      const output =
+`【角色與任務】你是一位專精高留存短影音（TikTok／Reels／Shorts）的資深編導。請撰寫一支 ${dur} 的繁體中文短影音腳本。
+【受眾與主題】目標受眾為「${audience}」，核心主題為「${topic}」，主搜尋 SEO 關鍵字為「${seo}」。
+【結構與鉤子】0–3 秒請採用「${hook}」鉤子，嚴禁自我介紹，並於前 3 秒口播與畫面字卡自然帶入主關鍵字。中段採用「${narrative}」模型，結尾設計「${ending}」。
+【口語與字數限制】口播總字數嚴控於 ${words}（中速 4–5 字/秒），每句不超過 15 字，完全口語化（禁用「進行、具備、倘若」等書面語）。
+【輸出格式】請以 Markdown 四欄表格輸出：時間（秒數）｜畫面、景別運鏡與 B-roll 指示｜口播台詞（語氣指示另附括號）｜畫面關鍵字卡。`;
+
+      document.getElementById('llm-prompt-output').textContent = output;
+    }
+
+    function buildVideoPrompt() {
+      const type = document.getElementById('vid-type').value;
+      const model = document.getElementById('vid-model').value;
+      const style = document.getElementById('vid-style').value.trim();
+      const light = document.getElementById('vid-light').value.trim();
+      const motion = document.getElementById('vid-subject-motion').value.trim();
+      const cam = document.getElementById('vid-camera').value.trim();
+      const envAudio = document.getElementById('vid-env-audio').value.trim();
+
+      document.getElementById('t2v-only-fields').classList.toggle('hidden', type !== 't2v');
+
+      const alertEl = document.getElementById('vid-model-alert');
+      if (model === 'runway') {
+        alertEl.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-rose-950/40 border-rose-500/40 text-rose-200';
+        alertEl.innerHTML = '<strong>Runway Gen-4 / 4.5 鐵律：</strong>完全不支援負面提示詞！已自動過濾結尾的 No dialogue/music 否定句，請只正向描述想看到的畫面。';
+      } else if (model === 'veo') {
+        alertEl.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-cyan-950/40 border-cyan-500/40 text-cyan-200';
+        alertEl.innerHTML = '<strong>Google Veo 3.1 鐵律：</strong>請先在介面設定 9:16 與秒數（勿寫進 Prompt）；若有對白請用 <code class="text-white">A woman says: Hello</code> 不加引號。';
+      } else if (model === 'kling') {
+        alertEl.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-emerald-950/40 border-emerald-500/40 text-emerald-200';
+        alertEl.innerHTML = '<strong>Kling 3.0 / 4.0 提示：</strong>支援原生負面提示詞與「音訊負面詞」，動作流暢且適合中華文化場景；建議先用 5 秒草稿驗證。';
+      } else {
+        alertEl.className = 'p-3 rounded-xl text-xs leading-relaxed border bg-amber-950/40 border-amber-500/40 text-amber-200';
+        alertEl.innerHTML = '<strong>Luma / Pika 提示：</strong>請保持精簡於 60 字內，聚焦單一主體與單一明確運鏡，英文撰寫效果最穩。';
+      }
+
+      let finalEnv = envAudio;
+      if (model === 'runway') {
+        finalEnv = envAudio.replace(/No dialogue,?\s*/gi, '').replace(/no music\.?/gi, '').trim();
+      }
+
+      let promptText = '';
+      if (type === 'i2v') {
+        promptText = `${motion} ${cam} ${finalEnv}`.replace(/\s+/g, ' ').trim();
+      } else {
+        promptText = `${style} ${motion} ${cam} ${light} ${finalEnv}`.replace(/\s+/g, ' ').trim();
+      }
+
+      document.getElementById('vid-prompt-output').textContent = promptText;
+    }
+
+    function renderAiModels() {
+      const badgeStyles = {
+        cyan: 'bg-cyan-500/15 text-cyan-300',
+        violet: 'bg-violet-500/15 text-violet-300',
+        emerald: 'bg-emerald-500/15 text-emerald-300',
+        amber: 'bg-amber-500/15 text-amber-300',
+        rose: 'bg-rose-500/15 text-rose-300',
+        blue: 'bg-blue-500/15 text-blue-300',
+      };
+      document.getElementById('ai-models-grid').innerHTML = AI_MODELS.map(m => `
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-3 hover:border-slate-700 transition flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-bold text-white text-base">${m.name}</h4>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${badgeStyles[m.tagColor]}">${m.tag}</span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-400 bg-slate-950 px-2.5 py-1.5 rounded-lg border border-slate-800">${m.spec}</div>
+            <p class="text-xs text-slate-300 leading-relaxed">${m.strength}</p>
+          </div>
+          <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">實戰與商用要點：</strong>${m.note}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. 模組 4：9:16 安全區模擬器 & 景別運鏡渲染
+    // =========================================================================
+    let safeZoneMode = 'organic';
+
+    function setSafeZoneMode(mode) {
+      safeZoneMode = mode;
+      const isOrg = mode === 'organic';
+      document.getElementById('sz-btn-organic').className = isOrg
+        ? 'py-2 rounded-lg text-xs font-bold bg-cyan-500 text-slate-950 transition'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      document.getElementById('sz-btn-ads').className = !isOrg
+        ? 'py-2 rounded-lg text-xs font-bold bg-rose-500 text-white transition'
+        : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+      updateSafeZone();
+    }
+
+    function updateSafeZone() {
+      const scale = parseFloat(document.getElementById('sz-res').value);
+      const baseW = Math.round(1080 * scale);
+      const baseH = Math.round(1920 * scale);
+
+      // 基準 1080x1920 數值
+      const margins = safeZoneMode === 'organic'
+        ? { top: 180, bottom: 380, left: 60, right: 150 }
+        : { top: 269, bottom: 672, left: 65, right: 150 };
+
+      const topPx = Math.round(margins.top * scale);
+      const bottomPx = Math.round(margins.bottom * scale);
+      const leftPx = Math.round(margins.left * scale);
+      const rightPx = Math.round(margins.right * scale);
+
+      const safeW = baseW - leftPx - rightPx;
+      const safeH = baseH - topPx - bottomPx;
+
+      document.getElementById('sz-val-top').textContent = `${topPx} px`;
+      document.getElementById('sz-val-bottom').textContent = `${bottomPx} px`;
+      document.getElementById('sz-val-left').textContent = `${leftPx} px`;
+      document.getElementById('sz-val-right').textContent = `${rightPx} px`;
+      document.getElementById('sz-safe-dim').textContent = `${safeW} × ${safeH} px`;
+
+      // 計算百分比並套用至右側手機模擬框
+      const topPct = (margins.top / 1920) * 100;
+      const bottomPct = (margins.bottom / 1920) * 100;
+      const leftPct = (margins.left / 1080) * 100;
+      const rightPct = (margins.right / 1080) * 100;
+
+      document.getElementById('sz-overlay-top').style.height = `${topPct}%`;
+      document.getElementById('sz-overlay-bottom').style.height = `${bottomPct}%`;
+
+      const rightOverlay = document.getElementById('sz-overlay-right');
+      rightOverlay.style.top = `${topPct}%`;
+      rightOverlay.style.bottom = `${bottomPct}%`;
+      rightOverlay.style.width = `${rightPct}%`;
+
+      const leftOverlay = document.getElementById('sz-overlay-left');
+      leftOverlay.style.top = `${topPct}%`;
+      leftOverlay.style.bottom = `${bottomPct}%`;
+      leftOverlay.style.width = `${leftPct}%`;
+
+      const safeBox = document.getElementById('sz-safe-box');
+      safeBox.style.top = `${topPct}%`;
+      safeBox.style.bottom = `${bottomPct}%`;
+      safeBox.style.left = `${leftPct}%`;
+      safeBox.style.right = `${rightPct}%`;
+
+      document.getElementById('sz-ad-cta').classList.toggle('hidden', safeZoneMode !== 'ads');
+    }
+
+    function renderCameraReference() {
+      document.getElementById('shot-sizes-list').innerHTML = SHOT_SIZES.map(s => `
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <span class="font-bold text-cyan-300 shrink-0">${s.name}</span>
+          <span class="text-slate-400 sm:text-right">${s.desc}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('camera-moves-tags').innerHTML = CAMERA_MOVES.map(m => `
+        <span class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 font-medium">${m}</span>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. 模組 5：互動四層混音台 & 動態字幕預覽
+    // =========================================================================
+    function setAudioPreset(presetKey) {
+      const preset = AUDIO_PRESETS[presetKey];
+      if (!preset) return;
+
+      document.querySelectorAll('.audio-preset-btn').forEach(btn => {
+        const active = btn.getAttribute('onclick').includes(presetKey);
+        btn.className = active
+          ? 'audio-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition'
+          : 'audio-preset-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      });
+
+      const barMap = {
+        emerald: 'bg-emerald-400',
+        cyan: 'bg-cyan-400',
+        amber: 'bg-amber-400',
+        violet: 'bg-violet-400',
+        rose: 'bg-rose-500',
+        slate: 'bg-slate-600',
+      };
+
+      document.getElementById('audio-channels-grid').innerHTML = preset.channels.map(ch => `
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-200">${ch.name}</span>
+          </div>
+          <div class="text-xl font-extrabold font-mono text-white">${ch.db}</div>
+          <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full ${barMap[ch.color]} rounded-full transition-all duration-500" style="width: ${ch.pct}%"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">${ch.desc}</p>
+        </div>
+      `).join('');
+
+      document.querySelector('#audio-preset-note span:first-child').textContent = preset.note;
+    }
+
+    function setCaptionColor(color) {
+      const el = document.getElementById('caption-highlight');
+      const map = { amber: 'text-amber-400', cyan: 'text-cyan-400', emerald: 'text-emerald-400' };
+      el.className = `${map[color]} inline-block scale-105 ml-1 transition-colors`;
+    }
+
+    // =========================================================================
+    // 9. 模組 6：SOP 檢核表（含 localStorage）與 48h 診斷器
+    // =========================================================================
+    const SOP_STORAGE_KEY = 'short_video_2026_sop_state';
+    let sopState = {};
+
+    function loadSopState() {
+      try {
+        const saved = localStorage.getItem(SOP_STORAGE_KEY);
+        sopState = saved ? JSON.parse(saved) : {};
+      } catch (e) {
+        sopState = {};
+      }
+    }
+
+    function saveSopState() {
+      try {
+        localStorage.setItem(SOP_STORAGE_KEY, JSON.stringify(sopState));
+      } catch (e) {
+        // 忽略無痕或權限限制
+      }
+    }
+
+    function renderSopChecklist() {
+      const container = document.getElementById('sop-cards-container');
+      container.innerHTML = SOP_STEPS.map(step => `
+        <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5 space-y-3">
+          <h4 class="font-bold text-cyan-300 text-sm">${step.stage}</h4>
+          <div class="space-y-2.5">
+            ${step.items.map(item => {
+              const checked = !!sopState[item.id];
+              return `
+                <label class="flex items-start gap-3 p-2.5 rounded-xl bg-slate-950/80 border ${checked ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-slate-800'} cursor-pointer hover:border-slate-700 transition">
+                  <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSopItem('${item.id}')" class="mt-0.5 w-4 h-4 rounded accent-emerald-500 shrink-0 cursor-pointer" />
+                  <span class="text-xs leading-relaxed ${checked ? 'text-slate-400 line-through' : 'text-slate-200'}">${item.text}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      updateSopProgress();
+    }
+
+    function toggleSopItem(id) {
+      sopState[id] = !sopState[id];
+      saveSopState();
+      renderSopChecklist();
+    }
+
+    function resetSopChecklist() {
+      sopState = {};
+      saveSopState();
+      renderSopChecklist();
+      showToast('已重設全部 SOP 檢核項目', 'info');
+    }
+
+    function updateSopProgress() {
+      const total = SOP_STEPS.reduce((acc, s) => acc + s.items.length, 0);
+      const done = Object.values(sopState).filter(Boolean).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('main-sop-text').textContent = `${done} / ${total} 項（${pct}%）`;
+      document.getElementById('main-sop-bar').style.width = `${pct}%`;
+      document.getElementById('sidebar-sop-percent').textContent = `${pct}%`;
+      document.getElementById('sidebar-sop-bar').style.width = `${pct}%`;
+      document.getElementById('mobile-sop-badge').textContent = `SOP ${pct}%`;
+    }
+
+    function showDiagnosis(type) {
+      document.querySelectorAll('.diag-btn').forEach(b => {
+        b.classList.remove('border-violet-400', 'bg-violet-950/30');
+      });
+      document.getElementById(`diag-btn-${type}`).classList.add('border-violet-400', 'bg-violet-950/30');
+
+      const map = {
+        hook: `<div class="space-y-2"><div class="font-bold text-rose-400">🔍 診斷結果：首幀視覺與黃金 3 秒摩擦力不足</div><p><strong>立即修正動作：</strong>重修開頭第一幀畫面（改用細節特寫、結果先看或動態動作起手）與第一句口播（壓縮至 15 字內、徹底刪除自我介紹），並確保前 3 秒採俐落硬切而非拖泥帶水的淡入。</p></div>`,
+        mid: `<div class="space-y-2"><div class="font-bold text-amber-400">🔍 診斷結果：中段節奏拖沓或鉤子承諾落空</div><p><strong>立即修正動作：</strong>檢查是否未每 3–5 秒提供一次視覺節奏重置（跳剪清氣口、B-roll 切換、關鍵幀微縮放），或檢視是否開頭過度誇大、中段未兌現價值導致觀眾失望跳出。</p></div>`,
+        reach: `<div class="space-y-2"><div class="font-bold text-cyan-400">🔍 診斷結果：缺少「主動擴散與重播誘因」</div><p><strong>立即修正動作：</strong>針對 IG Reels 檢視<strong>私訊轉傳率（Sends per reach）</strong>，在片中加入「值得傳給朋友看」的清單、避坑攻略或情緒金句；針對 TikTok 加入<strong>無縫循環結尾</strong>與收藏誘因；針對 YT Shorts 善用相關影片連結互導長片。</p></div>`,
+      };
+      document.getElementById('diag-result').innerHTML = map[type];
+    }
+
+    // =========================================================================
+    // 10. 頁面初始化
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderNavigation();
+      selectPlatform('tiktok');
+      renderHooks();
+      buildLlmPrompt();
+      buildVideoPrompt();
+      renderAiModels();
+      updateSafeZone();
+      renderCameraReference();
+      setAudioPreset('dialogue');
+      loadSopState();
+      renderSopChecklist();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
